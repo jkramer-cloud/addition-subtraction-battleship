@@ -84,9 +84,10 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
 .mode-expert strong{color:#935028}
 .mode-nightmare{background:#f9ded7;color:#622b2b;border-left-color:#ad3338}
 .mode-nightmare strong{color:#93272d}
+.math-board-settings{display:grid;gap:8px}.math-board-settings .sizebtn{min-height:64px}.math-board-settings .sizes{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}.math-board-settings .sizebtn small{line-height:1.35}.playforge-home{display:inline-block;text-decoration:none;font-weight:800;font-size:13px;color:inherit;border:1px solid currentColor;border-radius:9px;padding:8px 12px}.cell[disabled]{opacity:.65}.cell.selected{opacity:1}
 </style>
 </head>
-<body><div class="ocean-art" aria-hidden="true"><div class="number-cloud left">2 + 4 6 − 3 9 + 5 12 − 7 10 + 8 6 − 2 9 + 7</div><div class="number-cloud right">12 + 12 24 8 − 5 3 11 + 6 17 5 + 7 12 10 − 4 6</div><svg class="side-vessel vessel-left" viewBox="0 0 280 430" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M95 25L120 5L146 25L160 72V310L140 367L101 367L80 310V72Z" fill="#b0c8d6" stroke="#f2c444" stroke-width="5"/><path d="M104 73H141V310H104Z" fill="#315673"/><rect x="96" y="140" width="54" height="110" rx="12" fill="#e3b946"/><path d="M110 95H136V128H110Z" fill="#091d33"/><path d="M96 265H149M80 320H159" stroke="white" stroke-width="5"/><path d="M92 30L123 14L153 30" stroke="#fff" stroke-width="5"/></svg><svg class="side-vessel vessel-right" viewBox="0 0 280 430" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M105 45Q141 -5 174 45L174 355Q142 414 105 355Z" fill="#4b8da7" stroke="#e4c15b" stroke-width="5"/><path d="M116 98V310M162 98V310" stroke="#e0eef5" stroke-width="4"/><rect x="117" y="161" width="45" height="115" rx="21" fill="#12344f"/><rect x="128" y="134" width="24" height="52" rx="10" fill="#dfba55"/><path d="M141 134V85M141 85H173" stroke="white" stroke-width="6"/><circle cx="140" cy="222" r="9" fill="#d3effa"/></svg></div><div class="shell"><header class="top"><div><div class="sub">SOLO OR TWO PLAYERS · ONE COMPUTER</div><div class="brand">⚓ ADDITION & SUBTRACTION BATTLESHIP <span class="school">NACHES EDITION</span></div></div><div class="top-actions"><div class="chip" id="phaseChip">READY TO PLAY</div><button type="button" class="btn secondary endgame" id="endGame" hidden>End game</button></div></header><main id="app"></main><footer class="footer">No accounts · No internet required after loading · Nothing is saved when this page closes · Pass & play or challenge a computer captain</footer></div>
+<body><div class="ocean-art" aria-hidden="true"><div class="number-cloud left">2 + 4 6 − 3 9 + 5 12 − 7 10 + 8 6 − 2 9 + 7</div><div class="number-cloud right">12 + 12 24 8 − 5 3 11 + 6 17 5 + 7 12 10 − 4 6</div><svg class="side-vessel vessel-left" viewBox="0 0 280 430" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M95 25L120 5L146 25L160 72V310L140 367L101 367L80 310V72Z" fill="#b0c8d6" stroke="#f2c444" stroke-width="5"/><path d="M104 73H141V310H104Z" fill="#315673"/><rect x="96" y="140" width="54" height="110" rx="12" fill="#e3b946"/><path d="M110 95H136V128H110Z" fill="#091d33"/><path d="M96 265H149M80 320H159" stroke="white" stroke-width="5"/><path d="M92 30L123 14L153 30" stroke="#fff" stroke-width="5"/></svg><svg class="side-vessel vessel-right" viewBox="0 0 280 430" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M105 45Q141 -5 174 45L174 355Q142 414 105 355Z" fill="#4b8da7" stroke="#e4c15b" stroke-width="5"/><path d="M116 98V310M162 98V310" stroke="#e0eef5" stroke-width="4"/><rect x="117" y="161" width="45" height="115" rx="21" fill="#12344f"/><rect x="128" y="134" width="24" height="52" rx="10" fill="#dfba55"/><path d="M141 134V85M141 85H173" stroke="white" stroke-width="6"/><circle cx="140" cy="222" r="9" fill="#d3effa"/></svg></div><div class="shell"><header class="top"><div><div class="sub">SOLO OR TWO PLAYERS · ONE COMPUTER</div><div class="brand">⚓ ADDITION & SUBTRACTION BATTLESHIP <span class="school">NACHES EDITION</span></div></div><div class="top-actions"><a class="playforge-home" href="https://jkramer-cloud.github.io/">← Back to PlayForge</a><div class="chip" id="phaseChip">READY TO PLAY</div><button type="button" class="btn secondary endgame" id="endGame" hidden>End game</button></div></header><main id="app"></main><footer class="footer">No accounts · No internet required after loading · Nothing is saved when this page closes · Pass & play or challenge a computer captain</footer></div>
 <script>
 
 (() => {
@@ -173,6 +174,37 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
   }
   function mathHint(x,y,player=who){const e=exercise(x,y,player);return e.op==='+'?`Hint: Start at ${e.a}, then count forward ${e.b} more. Try making ten!`:`Hint: Start with ${e.a}, then count backward ${e.b} steps. No negative numbers needed.`;}
 
+  // Batch 1: independent hidden math mappings, never tied to ship placement.
+  let mathBoardMode='classic', mathMaps=[], activeQuestion=null;
+  const mathBoardLabels={classic:'Classic',shuffled:'Shuffled',dynamic:'Dynamic'};
+  function targetLabel(i){
+    const x=i%boardSize+1,y=Math.floor(i/boardSize)+1;
+    return mathBoardMode==='classic' ? x+' across, '+y+' down' : String.fromCharCode(64+x)+y;
+  }
+  function makeQuestion(i,player){
+    const x=i%boardSize+1,y=Math.floor(i/boardSize)+1;
+    return exercise(x,y,player);
+  }
+  function initMathBoards(){
+    activeQuestion=null;mathMaps=[];
+    if(mathBoardMode!=='shuffled')return;
+    for(let p=0;p<2;p++){
+      const order=Array.from({length:boardSize*boardSize},(_,i)=>i);
+      for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+      mathMaps.push(order.map(i=>makeQuestion(i,p)));
+    }
+  }
+  function questionFor(i,player){
+    if(mathBoardMode==='shuffled')return mathMaps[player][i];
+    if(mathBoardMode==='dynamic')return makeQuestion(Math.floor(Math.random()*boardSize*boardSize),player);
+    return makeQuestion(i,player);
+  }
+  function lockQuestion(i,player){activeQuestion=questionFor(i,player);}
+  function questionText(q){return q.a+' '+q.op+' '+q.b;}
+  function questionHint(q){return q.op==='+'?'Hint: Start at '+q.a+', then count forward '+q.b+' more. Try making ten!':'Hint: Start with '+q.a+', then count backward '+q.b+' steps. No negative numbers needed.';}
+  function mathBoardHelp(){
+    return mathBoardMode==='classic'?'Original number grid: coordinates determine the math problem.':mathBoardMode==='shuffled'?'Hidden problems are shuffled separately for each captain at match start. A coordinate keeps its assigned problem for that captain.':'A new hidden problem is drawn for each new attack. Retries keep the same problem.';
+  }
   function clearClock(){if(timerHandle!==null){clearInterval(timerHandle);timerHandle=null;}shotDeadline=null;}
   function cancelBackgroundWork(){clearClock();if(aiHandle!==null){clearTimeout(aiHandle);aiHandle=null;}}
   function switchState(s){
@@ -182,7 +214,7 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
   }
   function board(p,type){
     let out=`<div class="board" style="--n:${boardSize}" role="grid" aria-label="${type==='place'?'Your ships':type==='attack'?'Opponent attack map':'Your fleet'}"><div></div>`;
-    for(let x=1;x<=boardSize;x++)out+=`<div class="coord">${x}</div>`;
+    for(let x=1;x<=boardSize;x++)out+=`<div class="coord">${mathBoardMode==='classic'?x:String.fromCharCode(64+x)}</div>`;
     for(let y=0;y<boardSize;y++){
       out+=`<div class="coord">${y+1}</div>`;
       for(let x=0;x<boardSize;x++){
@@ -196,8 +228,8 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
         }
         if(shot){css+=' '+shot;txt=shot==='hit'?'✕':'•';}
         if(type==='place'&&placement<fleet.length){css+=' interactive';action=`data-place="${x},${y}"`;}
-        if(type==='attack'&&!shot){css+=' interactive'+(selected===i?' selected':'');action=`data-select="${x},${y}"`;}
-        out+=`<button type="button" class="${css}" ${action} aria-label="Column ${x+1}, row ${y+1}${shot?', '+shot:''}${type!=='attack'&&s?', '+s.name:''}">${txt}</button>`;
+        if(type==='attack'&&!shot){css+=' interactive'+(selected===i?' selected':'');action=`data-select="${x},${y}"${mathBoardMode!=='classic'&&selected!==null&&selected!==i?' disabled':''}`;}
+        out+=`<button type="button" class="${css}" ${action} aria-label="${mathBoardMode==='classic'?'Column '+(x+1)+', row '+(y+1):targetLabel(i)}${shot?', '+shot:''}${type!=='attack'&&s?', '+s.name:''}">${txt}</button>`;
       }
     }
     return out+'</div>';
@@ -223,7 +255,10 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
         <button class="sizebtn ${operationMode==='subtraction'?'chosen':''}" data-operation="subtraction">− Subtraction<small>No negatives</small></button>
         <button class="sizebtn ${operationMode==='mixed'?'chosen':''}" data-operation="mixed">± Mixed<small>Both operations</small></button></div>
         <div class="mini">Mixed mode balances addition and subtraction across the board. The operation changes with each target.</div></div>
-      <div class="settings"><div class="settingslabel">CHOOSE YOUR MATH DIFFICULTY</div><div class="sizes difficulty-options">${diffBtns}</div><div class="mode-info" id="modeInfo" aria-live="polite"></div></div>
+      <div class="settings math-board-settings"><div class="settingslabel">MATH BOARD MODE</div>
+       <div class="sizes" role="group" aria-label="Math board mode">${Object.entries(mathBoardLabels).map(([k,v])=>`<button type="button" class="sizebtn ${mathBoardMode===k?'chosen':''}" data-mathboard="${k}" aria-pressed="${mathBoardMode===k}">${v}<small>${k==='classic'?'Number grid':k==='shuffled'?'Hidden fixed facts':'Hidden fresh facts'}</small></button>`).join('')}</div>
+       <div class="mode-info" id="mathBoardInfo" aria-live="polite">${mathBoardHelp()}</div></div>
+       <div class="settings"><div class="settingslabel">CHOOSE YOUR MATH DIFFICULTY</div><div class="sizes difficulty-options">${diffBtns}</div><div class="mode-info" id="modeInfo" aria-live="polite"></div></div>
       <div class="settings"><div class="settingslabel">OPTIONAL TIMED FIRE</div>
         <label class="timer-toggle"><input id="timed" type="checkbox" ${timed?'checked':''}> Enable countdown during math answers</label>
         <div id="timerSettings" ${timed?'':'hidden'}><div class="mini" id="timePreview"></div><label class="field" style="margin-top:11px">TIME ACCOMMODATION
@@ -235,6 +270,11 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
       <label class="field" id="name2Wrap" ${gameMode==='computer'?'hidden':''}>PLAYER 2 NAME<input id="name2" maxlength="24" value="Player 2"></label></div>
       <div class="stat" style="text-align:left"><strong id="privacyTitle">${gameMode==='computer'?'Single-player game':'Privacy rule'}</strong><span class="mini" id="privacyNote">${gameMode==='computer'?'The computer places its ships randomly. You see only your own fleet and your attack map.':'Another student turns away during ship placement and each turn. A privacy handoff covers the screen.'}</span></div>
       <div class="btnrow"><button class="btn" id="start">Start game →</button></div></section>`;
+    app.querySelectorAll('[data-mathboard]').forEach(b=>b.onclick=()=>{
+      mathBoardMode=b.dataset.mathboard;
+      app.querySelectorAll('[data-mathboard]').forEach(v=>{v.classList.toggle('chosen',v===b);v.setAttribute('aria-pressed',String(v===b));});
+      document.getElementById('mathBoardInfo').textContent=mathBoardHelp();
+    });
     function updateInfo(){
       const r=modeRules[difficulty],el=document.getElementById('modeInfo');
       el.innerHTML=`<strong>${r.title}</strong><span>${r.detail}</span>`;el.className='mode-info mode-'+difficulty;
@@ -260,7 +300,7 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
     document.getElementById('start').onclick=()=>{
       const name1=document.getElementById('name1').value.trim()||'Player 1';
       const name2=gameMode==='computer'?captainNames[aiLevel]:(document.getElementById('name2').value.trim()||'Player 2');
-      updateFleet();players=[person(name1),person(name2,gameMode==='computer')];
+      updateFleet();players=[person(name1),person(name2,gameMode==='computer')];initMathBoards();
       who=0;placement=0;vertical=false;selected=null;wrongAttempts=0;misfires=[0,0];firingShip=0;message='';aiSunkCells=new Set();
       if(gameMode==='computer'){fillRandomFleet(players[1]);players[1].ready=true;switchState('setup');}
       else switchState('handoffSetup');
@@ -315,7 +355,7 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
     if(difficulty==='nightmare'&&!afloatIndices(p).includes(firingShip))firingShip=afloatIndices(p)[0];
     const clockHtml=selected!==null&&timed?`<div class="timer-box" id="timerBox"><div class="timer-heading"><strong>⏱ TIMED FIRE</strong><span id="timerText" role="timer" aria-live="off">${clockSeconds()}s remaining</span></div><div class="timer-track"><div id="timerBar" class="timer-bar"></div></div><div class="mini">The target stays locked until you answer. Timeouts cause immediate misfires.</div></div>`:'';
     app.innerHTML=`<div class="playlayout"><section class="panel boardpanel"><h2 class="boardtitle">Target grid · ${esc(op.name)}'s waters (${boardSize} × ${boardSize})</h2><div class="boardwrap">${board(p,'attack')}</div>
-      <div class="mini" style="margin-top:12px">Choose an untried square. Across is the first number; down is the second.</div>
+      <div class="mini" style="margin-top:12px">${mathBoardHelp()} Choose a square to reveal your problem. Enemy ships stay hidden until hit.</div>
       <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700;color:var(--gold)">Show my own fleet and damage</summary><div class="boardwrap" style="margin-top:12px">${board(p,'fleet')}</div></details></section>
       <aside class="panel side"><div class="sub">CURRENT CAPTAIN</div><h2>${esc(p.name)}</h2>
       <div class="shots"><div class="stat"><strong>${shots.filter(s=>s==='hit').length}</strong><span class="mini">Successful hits</span></div><div class="stat"><strong>${shots.filter(s=>s==='miss').length}</strong><span class="mini">Misses</span></div></div>
@@ -323,10 +363,10 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
       <p>Choose a target, then solve the addition or subtraction equation to fire.</p>
       ${difficulty==='nightmare'?`<div class="stat"><strong>YOUR FIRING SHIP</strong><p class="mini">Wrong answer or timeout sinks your selected ship. Choose your firing ship before targeting.</p>
         <select id="firingShip" class="game-select" aria-label="Choose firing ship" ${selected!==null?'disabled':''}>${p.ships.map((s,i)=>`<option value="${i}" ${shipSunk(p,s)?'disabled':''} ${i===firingShip?'selected':''}>${s.icon} ${esc(s.name)} (${s.size})${shipSunk(p,s)?' — SUNK':''}</option>`).join('')}</select></div>`:''}
-      ${selected===null?'<div class="status">Select a square to prepare an attack.</div>':`<div class="status">Target: <strong>${selected%boardSize+1} across, ${Math.floor(selected/boardSize)+1} down</strong></div>
-        <div class="equation">${expression(selected%boardSize+1,Math.floor(selected/boardSize)+1)} = ?</div>${clockHtml}
+      ${selected===null?'<div class="status">Select a square to prepare an attack.</div>':`<div class="status">Target: <strong>${targetLabel(selected)}</strong></div>
+        <div class="equation">${questionText(activeQuestion)} = ?</div>${mathBoardMode==='classic'?'':'<div class="mini">Target locked. Finish this question before choosing another square.</div>'}${clockHtml}
         <form id="fireForm"><label class="field" style="margin-bottom:10px">YOUR ANSWER<div class="answerrow"><input id="answer" type="number" inputmode="numeric" required autocomplete="off" aria-label="Addition or subtraction answer"><button class="btn" type="submit">Fire! ⚡</button></div></label></form>`}
-      ${message?`<div class="status warn" role="status">${esc(message)}${wrongAttempts&&selected!==null?visualHelp(exercise(selected%boardSize+1,Math.floor(selected/boardSize)+1)):''}</div>`:''}
+      ${message?`<div class="status warn" role="status">${esc(message)}${wrongAttempts&&selected!==null?visualHelp(activeQuestion):''}</div>`:''}
       ${wrongAttempts>0?'<div class="mini">Target locked for retry. '+(difficulty==='training'?'Keep practicing.':'One more incorrect answer loses your turn.')+'</div>':''}
       <div class="stat"><strong>Misfires: ${misfires[who]}</strong><span class="mini">${modeRules[difficulty].detail}</span></div>
       <div class="stat"><strong>Shot markers</strong><span class="mini">✕ = hit &nbsp;&nbsp; • = miss &nbsp;&nbsp; dark square = not yet fired</span></div>
@@ -334,8 +374,8 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
     const firingSelect=document.getElementById('firingShip');
     if(firingSelect)firingSelect.onchange=()=>{firingShip=Number(firingSelect.value);};
     app.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{
-      if(wrongAttempts>0||(timed&&selected!==null))return;
-      const [x,y]=b.dataset.select.split(',').map(Number);selected=coord(x,y);wrongAttempts=0;message='';
+      if(wrongAttempts>0||((timed||mathBoardMode!=='classic')&&selected!==null))return;
+      const [x,y]=b.dataset.select.split(',').map(Number);selected=coord(x,y);lockQuestion(selected,who);wrongAttempts=0;message='';
       if(timed){clearClock();shotDeadline=performance.now()+Math.round(timeLimits[difficulty]*timeMultiplier)*1000;}
       render();if(timed){if(timerHandle!==null)clearInterval(timerHandle);timerHandle=setInterval(drawClock,100);drawClock();}
       document.getElementById('answer')?.focus();
@@ -346,10 +386,10 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
       if(timed&&clockSeconds()===0){handleTimeout();return;}
       const answer=Number(document.getElementById('answer').value);
       const x=selected%boardSize+1,y=Math.floor(selected/boardSize)+1;
-      if(answer!==exercise(x,y).correct){
+      if(answer!==activeQuestion.correct){
         wrongAttempts++;
         if(difficulty==='training'||difficulty==='standard'&&wrongAttempts===1){
-          message=`TARGETING ERROR — ${difficulty==='training'?'Try again!':'One retry!'} ${mathHint(x,y)}`;
+          message=`TARGETING ERROR — ${difficulty==='training'?'Try again!':'One retry!'} ${questionHint(activeQuestion)}`;
           render();document.getElementById('answer')?.focus();return;
         }
         applyMisfire('incorrect');return;
@@ -364,14 +404,14 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
     const ship=getShip(op,target),hit=!!ship;
     p.attacks[target]=hit?'hit':'miss';
     const sunk=hit&&shipSunk(op,ship);
-    lastShot={attacker,target,hit,sunk,ship:hit?ship.name:null,win:allSunk(op)};
+    lastShot={attacker,target,hit,sunk,ship:hit?ship.name:null,win:allSunk(op),question:activeQuestion};activeQuestion=null;
     if(attacker===1&&gameMode==='computer'&&sunk)ship.cells.forEach(i=>aiSunkCells.add(i));
   }
   function applyMisfire(reason,attacker=who){
     clearClock();
     const p=players[attacker],enemy=players[1-attacker];
     misfires[attacker]++;
-    lastShot={attacker,target:selected,reason,misfire:true,nightmare:difficulty==='nightmare',ship:null,opponentWins:false};
+    lastShot={attacker,target:selected,reason,misfire:true,nightmare:difficulty==='nightmare',ship:null,opponentWins:false,question:activeQuestion};activeQuestion=null;
     if(difficulty==='nightmare'){
       const ix=attacker===0?firingShip:afloatIndices(p)[Math.floor(Math.random()*afloatIndices(p).length)];
       const ship=p.ships[ix];
@@ -397,8 +437,8 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
     app.innerHTML=`<section class="panel center"><div class="bigicon resulticon explosion">${nightmare?'💥':'⚠️'}</div>
       <div class="sub">${timeout?'TIME EXPIRED · MISFIRE':nightmare?'NIGHTMARE · INCORRECT ANSWER':'INCORRECT ANSWER'}</div>
       <h1 style="color:var(--gold)">${loss?esc(players[1-who].name)+' wins!':nightmare?'FRIENDLY FIRE! '+esc(lastShot.ship)+' SUNK!':'MISFIRE! TURN LOST'}</h1>
-      <p>${timeout?'You ran out of time. ':''}That target was ${expression(x,y)} = <strong style="color:var(--gold)">${exercise(x,y).correct}</strong>.</p>
-      <div class="status">${nightmare?`Your ${esc(lastShot.ship)} sank. The enemy target was not revealed. ${loss?'Your entire fleet was destroyed.':'Your turn is over.'}`:'Your shot was canceled. You can try that target again on a later turn.'} ${esc(mathHint(x,y))}${visualHelp(exercise(x,y))}</div>
+      <p>${timeout?'You ran out of time. ':''}Target ${targetLabel(lastShot.target)}: ${questionText(lastShot.question)} = <strong style="color:var(--gold)">${lastShot.question.correct}</strong>.</p>
+      <div class="status">${nightmare?`Your ${esc(lastShot.ship)} sank. The enemy target was not revealed. ${loss?'Your entire fleet was destroyed.':'Your turn is over.'}`:'Your shot was canceled. You can try that target again on a later turn.'} ${esc(questionHint(lastShot.question))}${visualHelp(lastShot.question)}</div>
       <div class="btnrow"><button class="btn" id="next">${loss?'Play another game':gameMode==='computer'?'Computer captain’s turn →':'End turn · Cover the screen →'}</button></div></section>`;
     document.getElementById('next').onclick=()=>{
       if(loss){resetGame();return;}
@@ -411,7 +451,7 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
     const x=lastShot.target%boardSize+1,y=Math.floor(lastShot.target/boardSize)+1;
     chip.textContent=win?'GAME OVER':'SHOT RESULT';
     app.innerHTML=`<section class="panel center"><div class="bigicon resulticon ${win?'victory':lastShot.hit?'explosion':'splash'}">${win?'🏆':lastShot.hit?'💥':'🌊'}</div>
-      <div class="sub">${esc(p.name)} fired at ${expression(x,y)} = ${exercise(x,y).correct}</div>
+      <div class="sub">${esc(p.name)} fired at ${targetLabel(lastShot.target)} · ${questionText(lastShot.question)} = ${lastShot.question.correct}</div>
       <div class="burst" aria-hidden="true">${Array.from({length:16},(_,i)=>`<i style="--a:${i*22.5}deg;--d:${65+i%4*14}px"></i>`).join('')}</div>
       <h1>${win?esc(p.name)+' wins!':lastShot.sunk?'Ship sunk!':lastShot.hit?'Direct hit!':'Miss!'}</h1>
       <p>${win?'You sank every enemy ship.':lastShot.sunk?'You sank the '+esc(lastShot.ship)+'.':lastShot.hit?'You hit an enemy ship.':'No ship at that location.'}</p>
@@ -494,7 +534,7 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
   function computerTurn(){
     const target=chooseAiTarget();
     if(target===null){resetGame();return;}
-    who=1;selected=target;
+    who=1;selected=target;lockQuestion(target,who);
     const mistake=Math.random()>accuracy[aiLevel];
     if(mistake&&difficulty!=='training'){
       // Standard has one recovery; a computer that errs gets a chance to correct it.
@@ -513,13 +553,13 @@ body:before{background:repeating-linear-gradient(135deg,transparent 0 85px,#ffff
       win?`${esc(ai.name)} wins!`:lastShot.sunk?`Computer sank your ${esc(lastShot.ship)}!`:lastShot.hit?'Computer hit your ship!':'Computer missed!';
     app.innerHTML=`<section class="panel center"><div class="bigicon resulticon ${mis||lastShot.hit?'explosion':'splash'}">${win?'🏆':mis?'⚠️':lastShot.hit?'💥':'🌊'}</div>
       <div class="sub">${esc(ai.name)} · ${captainNames[aiLevel]} turn</div><h1>${mainTitle}</h1>
-      <p>${mis?'The computer made a math mistake, so its attack never reached your fleet.':`It attacked column ${x}, row ${y} (${expression(x,y)} = ${exercise(x,y).correct}).`}</p>
+      <p>${mis?'The computer made a math mistake, so its attack never reached your fleet.':`It attacked ${targetLabel(lastShot.target)} (${questionText(lastShot.question)} = ${lastShot.question.correct}).`}</p>
       <div class="status">${loseHuman?'Your opponent sank its last ship. You win!':win?'All of your ships have been sunk.':mis?lastShot.nightmare?'The computer lost a ship to friendly fire.':'Its shot was canceled.':lastShot.sunk?'One of your ships has been destroyed.':lastShot.hit?'Your fleet took a hit.':'Your fleet is safe this round.'}</div>
       <div class="btnrow"><button class="btn" id="next">${win||loseHuman?'Play another game':'My turn →'}</button></div></section>`;
     // A computer's last-ship misfire is a victory for the student, not for the computer.
     document.getElementById('next').onclick=()=>{if(win||loseHuman){resetGame();return;}who=0;selected=null;firingShip=afloatIndices(players[0])[0]??0;switchState('turn');};
   }
-  function resetGame(){cancelBackgroundWork();players=[];who=0;placement=0;vertical=false;selected=null;wrongAttempts=0;misfires=[0,0];firingShip=0;lastShot=null;message='';aiSunkCells=new Set();switchState('welcome');}
+  function resetGame(){cancelBackgroundWork();mathMaps=[];activeQuestion=null;players=[];who=0;placement=0;vertical=false;selected=null;wrongAttempts=0;misfires=[0,0];firingShip=0;lastShot=null;message='';aiSunkCells=new Set();switchState('welcome');}
   function render(){
     const quit=document.getElementById('endGame');
     quit.hidden=state==='welcome';
